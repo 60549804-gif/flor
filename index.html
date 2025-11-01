@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App del Clima</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+      color: #fff;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 { margin-bottom: 20px; }
+    input, button {
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    input {
+      width: 200px;
+    }
+    button {
+      background-color: #0056b3;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #003d82;
+    }
+    .card {
+      background-color: rgba(0, 0, 0, 0.3);
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 10px;
+      display: inline-block;
+      min-width: 250px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌤 Aplicación del Clima</h1>
+  <input type="text" id="ciudad" placeholder="Escribe tu ciudad">
+  <button onclick="buscarClima()">Buscar Clima</button>
+
+  <div class="card" id="resultado">
+    <h2 id="nombre">Ciudad</h2>
+    <p id="temp">Temperatura: -- °C</p>
+    <p id="descripcion">Condición: --</p>
+  </div>
+
+  <script>
+    async function buscarClima() {
+      const ciudad = document.getElementById("ciudad").value.trim();
+      const resultado = document.getElementById("resultado");
+      const nombre = document.getElementById("nombre");
+      const temp = document.getElementById("temp");
+      const descripcion = document.getElementById("descripcion");
+
+      if (ciudad === "") {
+        alert("Por favor escribe una ciudad");
+        return;
+      }
+
+      // API gratuita sin registro: Open-Meteo (NO necesita API key)
+      try {
+        // Obtener coordenadas aproximadas de la ciudad (usando Nominatim)
+        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${ciudad}`);
+        const geoData = await geoRes.json();
+
+        if (geoData.length === 0) {
+          alert("No se encontró la ciudad");
+          return;
+        }
+
+        const lat = geoData[0].lat;
+        const lon = geoData[0].lon;
+
+        // Obtener el clima actual desde Open-Meteo
+        const climaRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+        const climaData = await climaRes.json();
+
+        const clima = climaData.current_weather;
+
+        nombre.textContent = ciudad.charAt(0).toUpperCase() + ciudad.slice(1);
+        temp.textContent = `Temperatura: ${clima.temperature} °C`;
+        descripcion.textContent = `Viento: ${clima.windspeed} km/h`;
+
+      } catch (error) {
+        alert("Ocurrió un error al obtener el clima");
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
